@@ -1,0 +1,18 @@
+[package]
+name = "rig-service"
+description = "RigControl Windows service: runs fan curves with safety rules and serves the local pipe."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+getrandom = "0.2"
+qrcodegen = "1.8"
+rig-core.workspace = true
+rig-hw.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tiny_http = "0.12"
+toml.workspace = true
+windows-service.workspace = true
+windows-sys.workspace = true

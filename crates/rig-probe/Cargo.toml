@@ -1,0 +1,10 @@
+[package]
+name = "rig-probe"
+description = "Hardware probes (read-only) plus explicit test tools (spin-test, light-test)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rig-hw.workspace = true
+windows-sys.workspace = true

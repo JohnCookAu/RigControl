@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RigControl</title>
+<style>
+:root{--bg:#F6F4EF;--panel:#FBFAF7;--card:#FFFFFF;--line:#E7E2D8;--soft:#EFEBE3;--ink:#1F2320;--mute:#5F655F;--ink2:#4A504B;--green:#2E6B45;--green-d:#1E5233;--green-l:#E6EFE8;--oak:#B4875A;--oak-d:#8A6440;--warn:#9A3218}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif}
+a{color:var(--green);text-decoration:none;cursor:pointer}a:hover{color:var(--green-d)}
+button,input,select{font:inherit;color:inherit}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em}
+h2{margin:0;font-size:16px;font-weight:600}
+.app{display:flex;min-height:100vh}
+nav.side{flex:0 0 232px;padding:24px 16px;display:flex;flex-direction:column;gap:4px;background:var(--panel);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 24px}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--oak);display:flex;align-items:center;justify-content:center;flex:none}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--ink2);font-weight:500;border:0;background:none;cursor:pointer;text-align:left;width:100%}
+.nav:hover{background:var(--soft);color:var(--ink)}
+.nav[aria-current=page]{background:var(--green-l);color:var(--green-d)}
+.svc{margin-top:auto;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;flex:none}
+main{flex:1;min-width:0;padding:32px 40px 40px;display:flex;flex-direction:column;gap:24px;max-width:1180px}
+header.page{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.sub{margin:6px 0 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;gap:16px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.label{font-size:13px;color:var(--mute);font-weight:500}
+.big{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;color:var(--mute);font-weight:500}
+.small{font-size:12px;color:var(--mute)}
+.segs{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:11px;flex-wrap:wrap}
+.seg{border:0;min-height:36px;padding:0 16px;border-radius:8px;font-weight:500;font-size:13px;cursor:pointer;background:transparent;color:var(--ink2)}
+.seg[aria-pressed=true]{background:#fff;color:var(--green-d);box-shadow:0 1px 2px rgba(31,35,32,.12)}
+.btn{border:1px solid var(--line);min-height:36px;padding:0 16px;border-radius:8px;font-weight:500;font-size:13px;cursor:pointer;background:var(--bg)}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover{background:var(--green-d)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.fan{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid var(--soft)}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar>div{height:100%;border-radius:4px;background:#3F8A5A;transition:width .6s}
+.num{font-variant-numeric:tabular-nums}
+.sw{width:48px;height:28px;border-radius:14px;border:0;padding:0;position:relative;cursor:pointer;background:#DCD6CA;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--green)}
+.sw[aria-checked=true]::after{left:24px}
+.pal{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:center;font-weight:500;font-size:13px;min-height:48px}
+.pal[aria-pressed=true]{border-color:var(--green);background:var(--green-l)}
+.dots{display:flex;gap:3px}.dots span{width:14px;height:14px;border-radius:50%}
+input[type=range]{accent-color:var(--green);width:100%}
+input[type=time],input[type=text],input[type=number],select{min-height:36px;border:1px solid #DCD6CA;border-radius:8px;padding:0 10px;background:#fff}
+input[type=color]{width:40px;height:36px;border:1px solid #DCD6CA;border-radius:8px;padding:2px;background:#fff}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:8px 6px;border-top:1px solid var(--soft);text-align:left;font-size:13px}
+th{color:var(--mute);font-weight:500}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.note{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px;margin:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.err{color:var(--warn)}
+.qr{width:180px;height:180px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.qr svg{width:100%;height:100%}
+.code{font-size:28px;font-weight:700;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.led{animation:pulse 6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.led{animation:none}}
+/* Remote (iPad) */
+.remote{max-width:880px;margin:0 auto;padding:28px 32px;display:flex;flex-direction:column;gap:20px}
+.remote .seg{min-height:48px;font-size:15px;font-weight:600;flex:1}
+.remote .tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.remote .big{font-size:36px}
+.rled{width:44px;height:44px;border-radius:50%;border:5px solid;box-sizing:border-box}
+@media (max-width:760px){.app{flex-direction:column}nav.side{flex:none;flex-direction:row;overflow-x:auto;padding:8px;gap:2px}.brand,.svc{display:none}.nav{min-height:40px;white-space:nowrap}main{padding:20px 16px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const PALETTES = {
+  Forest: ['#0A5A00', '#1E9600', '#00D200', '#50E600', '#28B400'],
+  Ocean: ['#123D5A', '#1F5F86', '#3383B0', '#6BB0D6', '#A9D6EE'],
+  Ember: ['#6A1E12', '#9A3218', '#C8542A', '#E58A4E', '#F4BE8C'],
+  Oak: ['#5A3A1E', '#7F5530', '#B4875A', '#D4AF85', '#EEDCC3']
+};
+const EFFECTS = [['pulse', 'Pulse'], ['breathing', 'Breathing'], ['static', 'Still'], ['rainbow', 'Rainbow'], ['off', 'Off']];
+const SOURCES = [['cpu', 'CPU temp'], ['gpu', 'GPU temp'], ['board', 'Board temp'], ['hottest_cpu_gpu', 'Hottest of CPU, GPU']];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const IS_PC = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+const IS_TRAY = IS_PC && new URLSearchParams(location.search).get('view') === 'tray';
+const host = (msg) => { if (window.ipc) window.ipc.postMessage(msg); };
+
+let dragging = null;
+const S = { status: null, config: null, draft: null, history: null, remote: null, pair: null, page: 'overview', curveFan: 0, histRange: 24, err: '' };
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (v, d = 0) => (v == null || Number.isNaN(v) ? '--' : Number(v).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d }));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const $ = (s) => document.querySelector(s);
+
+// ---------- auth ----------
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const t = p.get('t'), pair = p.get('pair');
+  if (p.get('page')) S.page = p.get('page');
+  if (t || pair) history.replaceState(null, '', location.pathname + location.search);
+  if (t) sessionStorage.setItem('rig-token', t);
+  return pair;
+}
+const pairFromUrl = readHash();
+const token = () => (IS_PC ? sessionStorage.getItem('rig-token') : localStorage.getItem('rig-device'));
+
+async function api(method, path, body) {
+  const r = await fetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token() || '') },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || r.statusText); e.status = r.status; throw e; }
+  return j;
+}
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+// ---------- data ----------
+async function refresh(full) {
+  try {
+    S.status = await api('GET', '/api/status');
+    if (full || !S.config) { S.config = await api('GET', '/api/config'); if (!S.draft) S.draft = clone(S.config); }
+    if (IS_PC && ['overview', 'sensors'].includes(S.page)) S.history = await api('GET', '/api/history');
+    S.err = '';
+  } catch (e) {
+    S.err = e.status === 401 ? 'auth' : 'The RigControl service isn\'t answering. Is it running?';
+  }
+  // Don't redraw under someone typing or picking a colour; the next poll catches up.
+  const f = document.activeElement;
+  if (!full && f && ['INPUT', 'SELECT', 'TEXTAREA'].includes(f.tagName)) return;
+  render();
+}
+
+const activeProfile = (c = S.config) => c && c.profiles.find((p) => p.name === c.active_profile);
+const activeDraft = () => S.draft && S.draft.profiles.find((p) => p.name === S.draft.active_profile);
+
+// ---------- small renderers ----------
+const icon = {
+  logo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>',
+  overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  sensors: '<path d="M3 17l5-6 4 3 5-7 4 5"/><path d="M3 21h18"/>',
+  fans: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"/>',
+  lighting: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+  profiles: '<path d="M4 6h16M4 12h10M4 18h6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
+};
+const svgIcon = (k) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${icon[k]}</svg>`;
+
+function spark(values, color) {
+  const v = values.filter((x) => x != null);
+  if (v.length < 2) return '<svg viewBox="0 0 160 28" style="width:100%;height:28px" aria-hidden="true"></svg>';
+  const lo = Math.min(...v) - 1, hi = Math.max(...v) + 1, n = values.length;
+  const pts = values.map((x, i) => (x == null ? null : `${(i / (n - 1) * 160).toFixed(1)},${(26 - (x - lo) / (hi - lo) * 24).toFixed(1)}`)).filter(Boolean).join(' ');
+  return `<svg viewBox="0 0 160 28" style="width:100%;height:28px" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+
+/** series: [{name, color, pts:[[x,y]], band:[[x,lo,hi]]}] */
+function chart(series, o) {
+  const W = 640, H = 220, L = 44, R = 12, T = 12, B = 28;
+  const xs = series.flatMap((s) => s.pts.map((p) => p[0]));
+  const ys = series.flatMap((s) => s.pts.map((p) => p[1]).concat((s.band || []).flatMap((b) => [b[1], b[2]]))).filter((y) => y != null);
+  if (xs.length < 2 || !ys.length) return '<p class="small">Collecting data…</p>';
+  const x0 = o.x0 ?? Math.min(...xs), x1 = o.x1 ?? Math.max(...xs);
+  let y0 = o.y0 ?? Math.floor(Math.min(...ys) / 10) * 10, y1 = o.y1 ?? Math.ceil(Math.max(...ys) / 10) * 10;
+  if (y1 === y0) y1 = y0 + 10;
+  const X = (x) => L + (x - x0) / (x1 - x0 || 1) * (W - L - R), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const y = y0 + (y1 - y0) * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#EFEBE3"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end">${fmt(y)}</text>`; }
+  (o.xticks || []).forEach(([x, t]) => { g += `<text x="${X(x)}" y="${H - 8}" text-anchor="middle">${esc(t)}</text>`; });
+  let body = '';
+  for (const s of series) {
+    if (s.band && s.band.length > 1) {
+      const top = s.band.map((b) => `${X(b[0])},${Y(b[2])}`), bot = s.band.slice().reverse().map((b) => `${X(b[0])},${Y(b[1])}`);
+      body += `<polygon points="${top.concat(bot).join(' ')}" fill="${s.color}" opacity=".13"/>`;
+    }
+    let seg = [], d = '';
+    for (const [x, y] of s.pts) { if (y == null) { if (seg.length) d += 'M' + seg.join('L'); seg = []; } else seg.push(`${X(x).toFixed(1)},${Y(y).toFixed(1)}`); }
+    if (seg.length) d += 'M' + seg.join('L');
+    body += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  const legend = series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="${esc(o.label || '')}"><g font-size="11" fill="#5F655F" font-family="inherit">${g}</g>${body}</svg><div class="legend">${legend}</div>`;
+}
+
+const tempCard = (name, v, vals, color, detail) => `<div class="card" style="padding:18px 20px;gap:8px"><span class="label">${name}</span><span class="big">${fmt(v)}<small> °C</small></span>${spark(vals, color)}<span class="small">${detail}</span></div>`;
+const dots = (cols, size = 14) => `<span class="dots">${cols.map((c) => `<span style="background:${esc(c)};width:${size}px;height:${size}px"></span>`).join('')}</span>`;
+const sourceName = (s) => (SOURCES.find((x) => x[0] === s) || [s, s])[1];
+
+// ---------- pages ----------
+function profileSegs() {
+  const c = S.config;
+  return `<div class="segs" role="group" aria-label="Profile">${c.profiles.map((p) => `<button class="seg" data-act="profile" data-v="${esc(p.name)}" aria-pressed="${p.name === c.active_profile}">${esc(p.name)}</button>`).join('')}</div>`;
+}
+
+function fansList() {
+  const s = S.status, prof = activeProfile();
+  return s.channels.map((ch) => {
+    const set = prof && prof.fans.find((f) => f.channel === ch.id);
+    const cfg = S.config.channels.find((c) => c.id === ch.id) || {};
+    return `<div class="fan"><div class="spread" style="align-items:baseline"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-weight:600">${esc(ch.name)}</span><span class="small">${esc(ch.header)}${cfg.note ? ' · ' + esc(cfg.note) : ''}</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="num" style="font-weight:600">${ch.rpm == null ? '--' : fmt(ch.rpm)} rpm</span><span class="small">${ch.controlled ? esc(sourceName(set && set.source)) : 'BIOS'}</span></div></div><div class="row" style="flex-wrap:nowrap"><div class="bar"><div style="width:${Math.max(0, Math.min(100, ch.duty))}%"></div></div><span class="num" style="width:40px;text-align:right;font-weight:500;color:var(--ink2)">${fmt(ch.duty)}%</span></div></div>`;
+  }).join('');
+}
+
+function pageOverview() {
+  const s = S.status, rec = (S.history && S.history.recent) || [];
+  const peak = (k) => { const v = rec.map((p) => p[k]).filter((x) => x != null); return v.length ? Math.max(...v) : null; };
+  const l = activeProfile().lighting;
+  const lightsOn = !S.config.lights_off;
+  const mood = s.panic ? '<span class="err">Safety override: every fan at full speed.</span>' : s.paused ? 'Paused: fans are on the BIOS curves.' : (s.cpu_temp ?? 0) > 75 ? 'Working hard. Fans are on it.' : 'Everything\'s cool and quiet.';
+  return `<header class="page"><div><h1>Overview</h1><p class="sub">${mood} <a data-act="go" data-v="sensors" style="font-weight:500">History and all sensors</a></p></div>${profileSegs()}</header>
+  <section class="grid tiles" aria-label="Temperatures">
+    ${tempCard('CPU', s.cpu_temp, rec.map((p) => p.cpu), '#1E5233', `Ryzen 7 9700X · peak ${fmt(rec.length ? peak('cpu') : null)}° in 10 min`)}
+    ${tempCard('GPU', s.gpu_temp, rec.map((p) => p.gpu), '#C08A55', `RX 9060 XT · peak ${fmt(rec.length ? peak('gpu') : null)}° in 10 min`)}
+    ${tempCard('Motherboard', s.board_temp, rec.map((p) => p.board), '#9AA09A', 'B850 Challenger')}
+    <div class="card" style="padding:18px 20px;gap:8px"><span class="label">Lighting</span><span class="row" style="height:36px;gap:6px;opacity:${lightsOn ? 1 : .25}">${(l.colors || []).map((c, i) => `<span class="led" style="width:18px;height:18px;border-radius:50%;background:${esc(c)};animation-delay:${i * .6}s"></span>`).join('')}</span><span class="small">${esc(s.lights || '…')}</span><a data-act="go" data-v="lighting" class="small" style="font-weight:500;color:var(--green)">Edit lighting</a></div>
+  </section>
+  <div class="grid two">
+    <section class="card"><div class="spread"><h2>Fans</h2><a data-act="go" data-v="fans" style="font-size:13px;font-weight:500">Edit fans</a></div><div>${fansList()}</div></section>
+    <section class="card"><div class="spread"><h2>Last 10 minutes</h2><a data-act="go" data-v="sensors" style="font-size:13px;font-weight:500">More</a></div>${recentTempChart(rec)}</section>
+  </div>
+  <p class="note">${shield()} Safety: fans never drop below ${fmt(S.config.safety.min_duty)}%, and every fan goes to full speed if the CPU or GPU passes ${fmt(S.config.safety.panic_temp)} °C.</p>`;
+}
+const shield = () => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F655F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>';
+
+function recentTempChart(rec) {
+  if (!rec.length) return '<p class="small">Collecting data…</p>';
+  const t1 = rec[rec.length - 1].t, ticks = [[t1 - 600, '10 min ago'], [t1 - 300, '5 min'], [t1, 'now']];
+  return chart([
+    { name: 'CPU', color: '#1E5233', pts: rec.map((p) => [p.t, p.cpu]) },
+    { name: 'GPU', color: '#C08A55', pts: rec.map((p) => [p.t, p.gpu]) },
+    { name: 'Board', color: '#9AA09A', pts: rec.map((p) => [p.t, p.board]) }
+  ], { x0: t1 - 600, x1: t1, xticks: ticks, label: 'Temperatures over the last 10 minutes' });
+}
+
+function pageSensors() {
+  const h = S.history;
+  if (!h) return '<h1>Sensors</h1><p class="small">Loading…</p>';
+  const rec = h.recent, t1 = rec.length ? rec[rec.length - 1].t : 0;
+  const ticks = [[t1 - 600, '10 min ago'], [t1 - 300, '5 min'], [t1, 'now']];
+  const fanColors = ['#1E5233', '#3F8A5A', '#B4875A', '#6BB0D6'];
+  const fanChart = chart(h.channels.map((n, i) => ({ name: n, color: fanColors[i % 4], pts: rec.map((p) => [p.t, p.fan_rpm[i]]) })), { x0: t1 - 600, x1: t1, y0: 0, xticks: ticks, label: 'Fan speeds, last 10 minutes' });
+  const hrs = h.hours.filter((r) => r.t >= Date.now() / 1000 - S.histRange * 3600);
+  const hx = (t) => { const d = new Date(t * 1000); return S.histRange <= 24 ? d.getHours() + ':00' : DAYS[(d.getDay() + 6) % 7]; };
+  const step = Math.max(1, Math.ceil(hrs.length / 6));
+  const hticks = hrs.filter((_, i) => i % step === 0).map((r) => [r.t, hx(r.t)]);
+  const hourChart = chart([
+    { name: 'CPU (average, band = low to high)', color: '#1E5233', pts: hrs.map((r) => [r.t, r.cpu && r.cpu.avg]), band: hrs.filter((r) => r.cpu).map((r) => [r.t, r.cpu.min, r.cpu.max]) },
+    { name: 'GPU', color: '#C08A55', pts: hrs.map((r) => [r.t, r.gpu && r.gpu.avg]), band: hrs.filter((r) => r.gpu).map((r) => [r.t, r.gpu.min, r.gpu.max]) }
+  ], { xticks: hticks, label: 'Hourly temperatures' });
+  const last = rec[rec.length - 1] || {};
+  const rows = [['CPU', S.status.cpu_temp, '°C'], ['GPU (hot spot)', S.status.gpu_temp, '°C'], ['Motherboard', S.status.board_temp, '°C']]
+    .concat(h.channels.map((n, i) => [n, last.fan_rpm && last.fan_rpm[i], 'rpm']))
+    .concat(h.channels.map((n, i) => [n + ' power', last.fan_duty && last.fan_duty[i], '%']));
+  return `<header class="page"><div><h1>Sensors</h1><p class="sub">Every second for the last 10 minutes, then hourly averages for 30 days.</p></div></header>
+  <div class="grid two">
+    <section class="card"><h2>Temperatures · last 10 minutes</h2>${recentTempChart(rec)}</section>
+    <section class="card"><h2>Fan speeds · last 10 minutes</h2>${fanChart}</section>
+  </div>
+  <section class="card"><div class="spread"><h2>Hourly averages</h2><div class="segs">${[[24, 'Last 24 hours'], [168, 'Last 7 days'], [720, '30 days']].map(([v, t]) => `<button class="seg" data-act="range" data-v="${v}" aria-pressed="${S.histRange === v}">${t}</button>`).join('')}</div></div>${hrs.length ? hourChart : '<p class="small">The first hourly average appears after the service has run through a full clock hour.</p>'}</section>
+  <section class="card"><h2>Right now</h2><table><tbody>${rows.map(([n, v, u]) => `<tr><td>${esc(n)}</td><td class="num" style="text-align:right">${fmt(v, u === '°C' ? 1 : 0)} ${u}</td></tr>`).join('')}</tbody></table></section>
+  <p class="note">History is kept in memory and in one small file (about 100 KB for 30 days). Reading sensors costs about ${fmt(S.status.own_cpu_pct, 3)}% of the PC.</p>`;
+}
+
+// Fan curve editor
+const CX = (t) => 40 + (t - 20) / 80 * 420, CY = (d) => 190 - d / 100 * 170;
+const IX = (x) => 20 + (x - 40) / 420 * 80, IY = (y) => (190 - y) / 170 * 100;
+let lastNow = null;
+function curveSvg(curve, now) {
+  lastNow = now;
+  return `<svg id="curve" viewBox="0 0 480 220" style="width:100%;height:auto;touch-action:none;user-select:none" role="img" aria-label="Fan curve">${curveInner(curve, now)}</svg>`;
+}
+function curveInner(curve, now) {
+  const pts = curve.points;
+  const line = [`40,${CY(pts[0].duty)}`].concat(pts.map((p) => `${CX(p.temp)},${CY(p.duty)}`)).concat([`460,${CY(pts[pts.length - 1].duty)}`]);
+  const panic = S.draft.safety.panic_temp, minD = S.draft.safety.min_duty;
+  let g = '';
+  [0, 25, 50, 75, 100].forEach((d) => { g += `<line x1="40" x2="460" y1="${CY(d)}" y2="${CY(d)}" stroke="#EFEBE3"/><text x="32" y="${CY(d) + 4}" text-anchor="end">${d}%</text>`; });
+  [20, 40, 60, 80, 100].forEach((t) => { g += `<text x="${CX(t)}" y="210" text-anchor="middle">${t}°</text>`; });
+  const handles = pts.map((p, i) => `<circle class="pt" data-i="${i}" cx="${CX(p.temp)}" cy="${CY(p.duty)}" r="7" fill="#fff" stroke="#2E6B45" stroke-width="2" style="cursor:grab" tabindex="0" aria-label="Point ${i + 1}: ${fmt(p.temp)} °C, ${fmt(p.duty)}%"/>`).join('');
+  const nowDot = now && now.t != null ? `<circle cx="${CX(Math.max(20, Math.min(100, now.t)))}" cy="${CY(now.d)}" r="6" fill="#B4875A" stroke="#fff" stroke-width="2.5"/><text x="${CX(Math.max(20, Math.min(92, now.t)))}" y="${CY(now.d) - 12}" text-anchor="middle" font-weight="600" fill="#1F2320">Now ${fmt(now.t)}° · ${fmt(now.d)}%</text>` : '';
+  return `<g font-size="11" fill="#5F655F">${g}</g>
+  <rect x="40" y="${CY(minD)}" width="420" height="${CY(0) - CY(minD)}" fill="#F6F4EF"/><text x="456" y="${CY(minD) + 12}" text-anchor="end" font-size="10" fill="#8A6440">safety minimum ${fmt(minD)}%</text>
+  <line x1="${CX(panic)}" x2="${CX(panic)}" y1="20" y2="190" stroke="#C9A27A" stroke-dasharray="3 4"/><text x="${CX(panic) + 4}" y="32" font-size="10" fill="#8A6440">${fmt(panic)}° full speed</text>
+  <polygon points="${line.join(' ')} 460,190 40,190" fill="#E6EFE8"/><polyline points="${line.join(' ')}" fill="none" stroke="#2E6B45" stroke-width="2.5" stroke-linejoin="round"/>${nowDot}${handles}`;
+}
+
+function pageFans() {
+  const d = activeDraft(), chans = S.draft.channels;
+  const i = Math.min(S.curveFan, d.fans.length - 1), f = d.fans[i];
+  const st = S.status.channels.find((c) => c.id === f.channel) || {};
+  const src = { cpu: S.status.cpu_temp, gpu: S.status.gpu_temp, board: S.status.board_temp, hottest_cpu_gpu: Math.max(S.status.cpu_temp ?? -99, S.status.gpu_temp ?? -99) }[f.source];
+  const dirty = JSON.stringify(S.draft) !== JSON.stringify(S.config);
+  return `<header class="page"><div><h1>Fans</h1><p class="sub">Curves for the <b>${esc(d.name)}</b> profile. Drag the points; Apply saves them.</p></div><div class="row"><button class="btn" data-act="${S.status.paused ? 'resume' : 'pause'}">${S.status.paused ? 'Resume RigControl' : 'Hand fans to the BIOS'}</button></div></header>
+  <div class="grid two">
+    <section class="card"><h2>Fans now</h2><div>${fansList()}</div><p class="small">The graphics card's own fans are run by the card itself.</p></section>
+    <section class="card">
+      <div class="spread"><div><h2>${esc((chans.find((c) => c.id === f.channel) || {}).name || f.channel)}</h2><span class="small">follows ${esc(sourceName(f.source))}</span></div>
+      <div class="row"><label class="small">Fan <select data-act="curvefan">${d.fans.map((x, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc((chans.find((c) => c.id === x.channel) || {}).name || x.channel)}</option>`).join('')}</select></label>
+      <label class="small">Follows <select data-act="source">${SOURCES.map(([v, t]) => `<option value="${v}" ${v === f.source ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div></div>
+      ${curveSvg(f.curve, { t: src, d: st.duty })}
+      <div class="row"><button class="btn" data-act="addpt">Add point</button><button class="btn" data-act="delpt" ${f.curve.points.length <= 2 ? 'disabled' : ''}>Remove a point</button><button class="btn" data-act="revert" ${dirty ? '' : 'disabled'}>Undo changes</button><button class="btn primary" data-act="apply" style="margin-left:auto" ${dirty ? '' : 'disabled'}>Apply</button></div>
+    </section>
+  </div>
+  <p class="note">${shield()} Whatever the curve says, fans never go below ${fmt(S.draft.safety.min_duty)}%, all go to full speed at ${fmt(S.draft.safety.panic_temp)} °C, and they ease down slowly instead of dropping.</p>`;
+}
+
+function pageLighting() {
+  const d = activeDraft(), l = d.lighting, dirty = JSON.stringify(S.draft) !== JSON.stringify(S.config);
+  const sch = l.schedule || { enabled: false, lights_off: '22:30', lights_on: '07:00', days: [true, true, true, true, true, true, true] };
+  const on = !S.draft.lights_off;
+  const palBtns = Object.keys(PALETTES).map((n) => `<button class="pal" data-act="palette" data-v="${n}" aria-pressed="${l.palette === n}">${dots(PALETTES[n])}${n}</button>`).join('') + `<button class="pal" data-act="palette" data-v="Custom" aria-pressed="${!PALETTES[l.palette]}">${dots(l.colors)}Custom</button>`;
+  return `<header class="page"><div><h1>Lighting</h1><p class="sub">Fans and graphics card, for the <b>${esc(d.name)}</b> profile. Now: ${esc(S.status.lights || '…')}</p></div><div class="row"><span class="label">Lights</span><button class="sw" role="switch" aria-checked="${on}" aria-label="Lights" data-act="lightsdraft"></button></div></header>
+  <div class="grid two">
+    <section class="card"><h2>Effect</h2><div class="segs" role="group" aria-label="Effect">${EFFECTS.map(([v, t]) => `<button class="seg" data-act="effect" data-v="${v}" aria-pressed="${l.effect === v}">${t}</button>`).join('')}</div>
+      <p class="small">${{ pulse: 'Each LED drifts slowly through the colours while the whole set gently breathes (20–40 s a breath). Sent from the PC, about 0.02% of its CPU.', breathing: 'One colour fading in and out, run by the board itself: costs the PC nothing.', static: 'One still colour, run by the board: costs nothing.', rainbow: 'The board\'s own rainbow: costs nothing.', off: 'Lights off.' }[l.effect] || ''}</p>
+      <h2 style="margin-top:8px">Colours</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px">${palBtns}</div>
+      <div class="row">${l.colors.map((c, i) => `<input type="color" value="${esc(c)}" data-act="color" data-i="${i}" aria-label="Colour ${i + 1}">`).join('')}${l.colors.length < 8 ? '<button class="btn" data-act="addcolor">+</button>' : ''}${l.colors.length > 1 ? '<button class="btn" data-act="delcolor">−</button>' : ''}</div>
+      <p class="small">Tip: greens look best with no blue in them; on these LEDs a little blue turns green into cyan.</p>
+    </section>
+    <section class="card"><h2>Speed and brightness</h2>
+      <label class="label">Speed <span class="num">${l.speed}</span> <span class="small">(${l.effect === 'pulse' ? fmt(40 - (l.speed - 1) * 20 / 9) + ' s per breath' : 'board speed'})</span><input type="range" min="1" max="10" value="${l.speed}" data-act="speed"></label>
+      <label class="label">Brightness <span class="num">${l.brightness}%</span><input type="range" min="0" max="100" step="5" value="${l.brightness}" data-act="brightness"></label>
+      <h2 style="margin-top:8px">Night</h2>
+      <div class="row"><button class="sw" role="switch" aria-checked="${sch.enabled}" aria-label="Night schedule" data-act="night"></button><span>Lights off at night</span></div>
+      <div class="row" style="opacity:${sch.enabled ? 1 : .5}"><label class="small">Off at <input type="time" value="${esc(sch.lights_off)}" data-act="offat"></label><label class="small">On at <input type="time" value="${esc(sch.lights_on)}" data-act="onat"></label></div>
+      <div class="segs" style="opacity:${sch.enabled ? 1 : .5}" role="group" aria-label="Nights">${DAYS.map((n, i) => `<button class="seg" data-act="day" data-i="${i}" aria-pressed="${!!sch.days[i]}">${n}</button>`).join('')}</div>
+      <p class="small">A night counts from its evening: “Fri” means Friday night into Saturday morning.</p>
+    </section>
+  </div>
+  <div class="row"><button class="btn" data-act="revert" ${dirty ? '' : 'disabled'}>Undo changes</button><button class="btn primary" data-act="apply" ${dirty ? '' : 'disabled'}>Apply</button></div>`;
+}
+
+function pageProfiles() {
+  const c = S.draft, dirty = JSON.stringify(S.draft) !== JSON.stringify(S.config);
+  return `<header class="page"><div><h1>Profiles</h1><p class="sub">Each profile has its own fan curves and lighting.</p></div></header>
+  <section class="card">${c.profiles.map((p, i) => {
+    const caseFan = p.fans.find((f) => f.channel === 'case');
+    return `<div class="fan"><div class="spread"><div class="row"><input type="text" value="${esc(p.name)}" data-act="pname" data-i="${i}" aria-label="Profile name" style="font-weight:600;width:180px">${p.name === S.config.active_profile ? '<span class="small" style="color:var(--green);font-weight:600">Active</span>' : `<button class="btn" data-act="profile" data-v="${esc(p.name)}">Use</button>`}</div>
+    <div class="row">${dots(p.lighting.colors, 12)}<span class="small">${esc(p.lighting.palette)} ${esc(p.lighting.effect)} · ${p.lighting.brightness}%</span>${caseFan ? `<span class="small">· case fans ${fmt(caseFan.curve.points[0].duty)}–${fmt(caseFan.curve.points[caseFan.curve.points.length - 1].duty)}%</span>` : ''}
+    <button class="btn" data-act="pdup" data-i="${i}">Copy</button>${p.name !== S.config.active_profile && c.profiles.length > 1 ? `<button class="btn" data-act="pdel" data-i="${i}">Delete</button>` : ''}</div></div></div>`;
+  }).join('')}</section>
+  <div class="row"><button class="btn" data-act="revert" ${dirty ? '' : 'disabled'}>Undo changes</button><button class="btn primary" data-act="apply" ${dirty ? '' : 'disabled'}>Apply</button></div>`;
+}
+
+function pageSettings() {
+  const s = S.status, c = S.draft, r = S.remote, dirty = JSON.stringify(S.draft) !== JSON.stringify(S.config);
+  const pair = S.pair;
+  return `<header class="page"><div><h1>Settings</h1><p class="sub">Running for ${fmt(s.uptime_secs / 3600, 1)} h.</p></div></header>
+  <div class="grid two">
+    <section class="card"><h2>Performance</h2><table><tbody>
+      <tr><td>RigControl's CPU use</td><td class="num" style="text-align:right">${fmt(s.own_cpu_pct, 3)}% of the PC</td></tr>
+      <tr><td>Memory</td><td class="num" style="text-align:right">${fmt(s.own_mem_mb, 1)} MB</td></tr>
+      <tr><td>Sensors read</td><td style="text-align:right">once a second</td></tr>
+      <tr><td>Lights</td><td style="text-align:right">${esc(s.lights)}</td></tr></tbody></table>
+      <p class="small">Board-run effects cost nothing; only the pulse is sent from the PC, 6 times a second.</p></section>
+    <section class="card"><h2>iPad remote</h2>
+      <div class="row"><button class="sw" role="switch" aria-checked="${c.remote.enabled}" aria-label="iPad remote" data-act="remote"></button><span>Allow the iPad on the home Wi-Fi</span></div>
+      ${r && r.enabled ? `<p class="small">Open <b>http://${esc(r.host)}:${r.port}</b> on the iPad${r.ip ? ` (or http://${esc(r.ip)}:${r.port})` : ''}, then pair with a code. Paired devices can change the profile and lights only.</p>
+        ${pair ? `<div class="row" style="align-items:flex-start"><div class="qr">${pair.svg}</div><div style="display:flex;flex-direction:column;gap:6px"><span class="label">Scan with the iPad camera, or type</span><span class="code">${esc(pair.code)}</span><span class="small">Valid for 10 minutes.</span></div></div>` : '<button class="btn primary" data-act="pair" style="align-self:flex-start">Pair a device</button>'}
+        <p class="small">${r.devices.length ? 'Paired: ' + r.devices.map((d) => esc(d.name) + ' (' + esc(d.paired.slice(0, 10)) + ')').join(', ') + ' · <a data-act="forget">Forget all</a>' : 'No devices paired yet.'}</p>` : '<p class="small">Off: nothing outside this PC can reach RigControl.</p>'}
+    </section>
+    <section class="card"><h2>Safety</h2><table><tbody>
+      <tr><td>Lowest fan speed</td><td class="num" style="text-align:right">${fmt(c.safety.min_duty)}%</td></tr>
+      <tr><td>All fans to full speed at</td><td class="num" style="text-align:right">${fmt(c.safety.panic_temp)} °C</td></tr>
+      <tr><td>Fastest slow-down</td><td class="num" style="text-align:right">${fmt(c.safety.max_drop_per_tick)}% a second</td></tr>
+      <tr><td>Sensor fails before handing back to BIOS</td><td class="num" style="text-align:right">${c.safety.max_sensor_failures}</td></tr></tbody></table>
+      <p class="small">If RigControl stops or crashes, every fan goes back to the BIOS.</p></section>
+    <section class="card"><h2>Hardware</h2>
+      <label class="label">Name shown in the app <input type="text" value="${esc(c.pc_name)}" data-act="pcname" maxlength="40" style="width:100%"></label>
+      <div class="row"><button class="sw" role="switch" aria-checked="${c.gpu_follows_cable}" aria-label="Graphics card follows the lights" data-act="gpucable"></button><span>Graphics card lights follow the fans</span></div>
+      <table><tbody>${c.channels.map((ch) => `<tr><td>${esc(ch.name)}</td><td>${esc(ch.header)}</td><td class="small">${esc(ch.note)}</td></tr>`).join('')}${c.zones.map((z) => `<tr><td>${esc(z.name)}</td><td>${esc(z.header)}</td><td class="small">${esc(z.note)}</td></tr>`).join('')}</tbody></table></section>
+  </div>
+  <div class="row"><button class="btn" data-act="revert" ${dirty ? '' : 'disabled'}>Undo changes</button><button class="btn primary" data-act="apply" ${dirty ? '' : 'disabled'}>Apply</button></div>`;
+}
+
+// ---------- remote (iPad) ----------
+function remotePair() {
+  return `<div class="remote"><div class="row"><div class="logo">${icon.logo}</div><h1>RigControl</h1></div>
+  <section class="tile" style="gap:14px"><h2>Pair this iPad</h2><p class="small">On the PC, open RigControl → Settings → iPad remote → Pair a device, then type the 6-digit code.</p>
+  <form data-act="pairform" class="row"><input type="text" inputmode="numeric" maxlength="6" placeholder="123456" id="paircode" style="font-size:24px;letter-spacing:.15em;width:180px" autocomplete="one-time-code"><button class="btn primary">Pair</button></form>${S.err && S.err !== 'auth' ? `<p class="err">${esc(S.err)}</p>` : ''}</section></div>`;
+}
+
+function pageRemote() {
+  const s = S.status, c = S.config, l = activeProfile().lighting, on = !c.lights_off;
+  const cpuFans = s.channels.filter((ch) => ch.id.startsWith('cpu') && ch.rpm != null);
+  const leds = Array.from({ length: 7 }, (_, i) => `<span class="led rled" style="border-color:${esc(l.colors[i % l.colors.length])};animation-delay:${i * .6}s"></span>`).join('');
+  return `<div class="remote">
+  <header class="spread"><div class="row"><div class="logo" style="width:40px;height:40px">${icon.logo}</div><div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:18px">${esc(c.pc_name || 'My PC')}</span><span class="small row" style="gap:6px"><span class="dot"></span>Connected · home Wi-Fi</span></div></div><span class="small">Updated every 2 s</span></header>
+  <section class="grid" style="grid-template-columns:repeat(3,1fr);gap:14px">
+    <div class="tile"><span class="label">CPU</span><span class="big">${fmt(s.cpu_temp)}<small> °C</small></span></div>
+    <div class="tile"><span class="label">GPU</span><span class="big">${fmt(s.gpu_temp)}<small> °C</small></span></div>
+    <div class="tile"><span class="label">CPU fans</span><span class="big">${cpuFans.length ? fmt(cpuFans.reduce((a, b) => a + b.rpm, 0) / cpuFans.length) : '--'}<small> rpm</small></span></div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px">Profile</h2><div class="segs" style="padding:5px;border-radius:13px">${c.profiles.map((p) => `<button class="seg" data-act="profile" data-v="${esc(p.name)}" aria-pressed="${p.name === c.active_profile}">${esc(p.name)}</button>`).join('')}</div></section>
+  <section class="tile" style="gap:18px;padding:22px"><div class="spread"><h2 style="font-size:17px">Lights</h2><button class="sw" role="switch" aria-checked="${on}" aria-label="Lights" data-act="lightsnow" style="width:56px;height:32px;border-radius:16px"></button></div>
+    <div class="row" style="justify-content:center;padding:12px 0;opacity:${on ? 1 : .15}">${leds}</div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:10px">${Object.keys(PALETTES).map((n) => `<button class="pal" data-act="rpalette" data-v="${n}" aria-pressed="${l.palette === n}">${dots(PALETTES[n])}${n}</button>`).join('')}</div>
+    <label class="label">Brightness<input type="range" min="0" max="100" step="5" value="${l.brightness}" data-act="rbright" style="height:32px"></label>
+    <span class="small">${l.schedule && l.schedule.enabled ? `Lights off at ${esc(l.schedule.lights_off)}, back on at ${esc(l.schedule.lights_on)}` : 'No night schedule'}</span></section>
+  <p class="small" style="text-align:center">Fan curves and safety settings are changed on the PC.</p></div>`;
+}
+
+// ---------- tray panel ----------
+function pageTray() {
+  const s = S.status, c = S.config, l = activeProfile().lighting, on = !c.lights_off, r = S.remote;
+  const caseFan = s.channels.find((ch) => ch.id === 'case');
+  const sch = l.schedule && l.schedule.enabled ? ` · off ${esc(l.schedule.lights_off)}–${esc(l.schedule.lights_on)}` : '';
+  const svc = s.panic ? ['#9A3218', 'Safety override on'] : s.paused ? ['#B4875A', 'Paused · BIOS has the fans'] : ['#2E6B45', 'Service running'];
+  const mini = (n, v) => `<div class="card" style="padding:10px 12px;gap:2px;border-radius:10px"><span class="small" style="font-weight:500;font-size:11px">${n}</span><span class="num" style="font-size:18px;font-weight:600">${v}</span></div>`;
+  let qr = '';
+  if (S.trayQr) {
+    qr = !r || !r.enabled
+      ? `<div class="card" style="padding:14px;border-radius:12px"><span style="font-weight:600">iPad remote is off</span><span class="small">Turn it on in Settings to open RigControl on the iPad.</span><button class="btn" data-act="hostopen" data-v="settings" style="align-self:flex-start">Open Settings</button></div>`
+      : S.pair ? `<div class="card" style="padding:14px;border-radius:12px;flex-direction:row;gap:16px;align-items:center"><div class="qr" style="width:132px;height:132px;flex:none">${S.pair.svg}</div><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-weight:600">Open on iPad</span><span class="small">Point the iPad camera at the code. It opens RigControl and pairs in one step.</span><span class="small" style="overflow-wrap:anywhere">${esc(r.host)}:${r.port} · code ${esc(S.pair.code)}</span><span class="small">Home Wi-Fi only · code changes each time</span></div></div>`
+      : '<p class="small">Making a code…</p>';
+  }
+  return `<div style="padding:18px;display:flex;flex-direction:column;gap:16px;height:100vh;background:var(--panel)">
+  <div class="row" style="flex-wrap:nowrap"><div class="logo" style="width:32px;height:32px;border-radius:8px">${icon.logo}</div><div style="display:flex;flex-direction:column;flex:1"><span style="font-weight:700">RigControl</span><span class="small row" style="gap:6px"><span class="dot" style="width:7px;height:7px;background:${svc[0]}"></span>${svc[1]}</span></div>
+  <button class="btn" data-act="trayqr" aria-expanded="${!!S.trayQr}" aria-label="${S.trayQr ? 'Hide iPad code' : 'Show iPad code'}" style="width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:#fff">${S.trayQr ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F2320" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg width="26" height="26" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h3v3h-3zM4 0h3v3h-3zM0 4h3v3h-3zM4 4h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1z" fill="#1F2320"/><path d="M1 1h1v1h-1zM5 1h1v1h-1zM1 5h1v1h-1z" fill="#fff"/></svg>'}</button></div>
+  ${qr}
+  <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${mini('CPU', fmt(s.cpu_temp) + ' °C')}${mini('GPU', fmt(s.gpu_temp) + ' °C')}${mini('Case fans', (caseFan && caseFan.rpm != null ? fmt(caseFan.rpm) : '--') + ' rpm')}</div>
+  <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;font-weight:600;color:var(--ink2)">Profile</span><div class="segs">${c.profiles.map((p) => `<button class="seg" style="flex:1" data-act="profile" data-v="${esc(p.name)}" aria-pressed="${p.name === c.active_profile}">${esc(p.name)}</button>`).join('')}</div></div>
+  <div class="card row" style="padding:10px 12px;border-radius:10px;flex-direction:row;flex-wrap:nowrap"><span class="row" style="gap:4px;opacity:${on ? 1 : .25}">${l.colors.slice(0, 3).map((col, i) => `<span class="led" style="width:10px;height:10px;border-radius:50%;background:${esc(col)};animation-delay:${i * .6}s"></span>`).join('')}</span><span style="display:flex;flex-direction:column;flex:1"><span style="font-weight:600;font-size:13px">Lights</span><span class="small">${esc(l.palette)} ${esc(l.effect)}${sch}</span></span><button class="sw" role="switch" aria-checked="${on}" aria-label="Lights" data-act="lightsnow"></button></div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--soft);padding-top:12px"><button class="btn primary" data-act="hostopen" style="min-height:40px">Open RigControl</button><div class="spread small" style="padding:6px 2px 0"><span>Starts with Windows</span><span>Closing this keeps the service running</span></div></div></div>`;
+}
+
+// ---------- shell ----------
+const PAGES = { overview: ['Overview', pageOverview], sensors: ['Sensors', pageSensors], fans: ['Fans', pageFans], lighting: ['Lighting', pageLighting], profiles: ['Profiles', pageProfiles], settings: ['Settings', pageSettings] };
+
+function render() {
+  const root = $('#root');
+  const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : null;
+  if (dragging) return;
+  if (S.err === 'auth') { root.innerHTML = IS_PC ? '<div class="remote"><h1>RigControl</h1><p>Open this window from the RigControl tray icon.</p></div>' : remotePair(); return; }
+  if (!S.status || !S.config) { root.innerHTML = `<div class="remote"><h1>RigControl</h1><p class="${S.err ? 'err' : 'small'}">${esc(S.err || 'Connecting…')}</p></div>`; return; }
+  if (!IS_PC) { root.innerHTML = pageRemote(); return; }
+  if (IS_TRAY) { root.innerHTML = pageTray(); return; }
+  const s = S.status;
+  const svc = s.panic ? ['#9A3218', 'Safety override on'] : s.paused ? ['#B4875A', 'Paused · BIOS has the fans'] : s.error ? ['#B4875A', 'Running, with a problem'] : ['#2E6B45', 'Service running'];
+  root.innerHTML = `<div class="app"><nav class="side" aria-label="Main"><div class="brand"><div class="logo">${icon.logo}</div><div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px">RigControl</span><span class="small">${esc(S.config.pc_name || 'My PC')}</span></div></div>
+  ${Object.entries(PAGES).map(([k, [t]]) => `<button class="nav" data-act="go" data-v="${k}" ${S.page === k ? 'aria-current="page"' : ''}>${svgIcon(k)}${t}</button>`).join('')}
+  <div class="svc"><span class="row" style="gap:8px;font-size:13px;font-weight:600"><span class="dot" style="background:${svc[0]}"></span>${svc[1]}</span><span class="small">${esc(s.error || 'Fans go back to BIOS control if the app stops.')}</span></div></nav>
+  <main>${PAGES[S.page][1]()}</main></div>`;
+  if (focus) { const el = document.querySelector(`[data-act="${focus}"]`); if (el && el.tagName !== 'BUTTON') el.focus(); }
+}
+
+// ---------- actions ----------
+async function act(fn, okMsg) {
+  try { await fn(); if (okMsg) toast(okMsg); } catch (e) { toast(e.message || 'Something went wrong'); }
+  await refresh(true);
+}
+function applyDraft() {
+  act(async () => { await api('PUT', '/api/config', S.draft); S.config = null; S.draft = null; }, 'Saved');
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return;
+  const a = el.dataset.act, v = el.dataset.v, d = S.draft, prof = activeDraft();
+  const L = prof && prof.lighting;
+  switch (a) {
+    case 'go': S.page = v; render(); refresh(); if (v === 'settings') loadRemote(); break;
+    case 'profile':
+      if (S.draft) { S.draft.active_profile = v; }
+      act(() => api('POST', '/api/profile', { name: v }), v); S.draft = null; break;
+    case 'pause': act(() => api('POST', '/api/pause'), 'Fans handed to the BIOS'); break;
+    case 'resume': act(() => api('POST', '/api/resume'), 'RigControl has the fans again'); break;
+    case 'apply': applyDraft(); break;
+    case 'revert': S.draft = clone(S.config); render(); break;
+    case 'range': S.histRange = +v; render(); break;
+    case 'addpt': { const pts = prof.fans[S.curveFan].curve.points; let gi = 0, gap = -1; for (let i = 0; i < pts.length - 1; i++) { const g = pts[i + 1].temp - pts[i].temp; if (g > gap) { gap = g; gi = i; } } pts.splice(gi + 1, 0, { temp: (pts[gi].temp + pts[gi + 1].temp) / 2, duty: Math.round((pts[gi].duty + pts[gi + 1].duty) / 2) }); render(); break; }
+    case 'delpt': { const pts = prof.fans[S.curveFan].curve.points; if (pts.length > 2) pts.splice(Math.floor(pts.length / 2), 1); render(); break; }
+    case 'effect': L.effect = v; render(); break;
+    case 'palette': L.palette = v; if (PALETTES[v]) L.colors = PALETTES[v].slice(); render(); break;
+    case 'addcolor': L.colors.push(L.colors[L.colors.length - 1]); L.palette = 'Custom'; render(); break;
+    case 'delcolor': L.colors.pop(); L.palette = 'Custom'; render(); break;
+    case 'lightsdraft': d.lights_off = !d.lights_off; render(); break;
+    case 'night': L.schedule = L.schedule || { enabled: false, lights_off: '22:30', lights_on: '07:00', days: [true, true, true, true, true, true, true] }; L.schedule.enabled = !L.schedule.enabled; render(); break;
+    case 'day': L.schedule.days[+el.dataset.i] = !L.schedule.days[+el.dataset.i]; render(); break;
+    case 'pdup': { const p = clone(d.profiles[+el.dataset.i]); let n = p.name + ' copy', k = 2; while (d.profiles.some((x) => x.name === n)) n = p.name + ' copy ' + k++; p.name = n; d.profiles.push(p); render(); break; }
+    case 'pdel': d.profiles.splice(+el.dataset.i, 1); render(); break;
+    case 'remote': d.remote.enabled = !d.remote.enabled; S.pair = null; render(); break;
+    case 'gpucable': d.gpu_follows_cable = !d.gpu_follows_cable; render(); break;
+    case 'pair': act(async () => { S.pair = await api('POST', '/api/remote/pair'); setTimeout(() => { S.pair = null; render(); }, 600000); }); break;
+    case 'forget': if (confirm('Forget every paired device? They will need a new code.')) act(() => api('POST', '/api/remote/forget'), 'Devices forgotten').then(loadRemote); break;
+    case 'hostopen': host(v ? 'open:' + v : 'open'); break;
+    case 'trayqr':
+      S.trayQr = !S.trayQr; S.pair = null; render();
+      if (S.trayQr) loadRemote().then(() => { if (S.remote && S.remote.enabled) api('POST', '/api/remote/pair').then((p) => { S.pair = p; render(); }).catch((err) => toast(err.message)); });
+      break;
+    // remote (iPad)
+    case 'lightsnow': act(() => api('POST', '/api/lights', { on: !!S.config.lights_off }), S.config.lights_off ? 'Lights on' : 'Lights off'); break;
+    case 'rpalette': act(() => api('POST', '/api/lighting', { palette: v, colors: PALETTES[v] }), v); break;
+  }
+});
+
+document.addEventListener('input', (e) => {
+  const el = e.target, a = el.dataset && el.dataset.act; if (!a) return;
+  const prof = activeDraft(), L = prof && prof.lighting;
+  if (a === 'speed') { L.speed = +el.value; el.parentElement.querySelector('.num').textContent = el.value; }
+  if (a === 'brightness') { L.brightness = +el.value; el.parentElement.querySelector('.num').textContent = el.value + '%'; }
+  if (a === 'color') { L.colors[+el.dataset.i] = el.value.toUpperCase(); L.palette = 'Custom'; }
+  if (a === 'pcname') S.draft.pc_name = el.value;
+  if (a === 'offat') L.schedule.lights_off = el.value;
+  if (a === 'onat') L.schedule.lights_on = el.value;
+  if (a === 'pname') { const old = S.draft.profiles[+el.dataset.i].name; S.draft.profiles[+el.dataset.i].name = el.value; if (S.draft.active_profile === old) S.draft.active_profile = el.value; }
+  document.querySelectorAll('[data-act=apply],[data-act=revert]').forEach((b) => { b.disabled = false; });
+});
+
+document.addEventListener('change', (e) => {
+  const el = e.target, a = el.dataset && el.dataset.act; if (!a) return;
+  if (a === 'curvefan') { S.curveFan = +el.value; render(); }
+  if (a === 'source') { activeDraft().fans[S.curveFan].source = el.value; render(); }
+  if (a === 'rbright') act(() => api('POST', '/api/lighting', { brightness: +el.value }), 'Brightness ' + el.value + '%');
+  if (['speed', 'brightness', 'color'].includes(a)) render();
+});
+
+document.addEventListener('submit', async (e) => {
+  if (e.target.dataset.act !== 'pairform') return;
+  e.preventDefault();
+  await pairWith($('#paircode').value.trim());
+});
+
+async function pairWith(code) {
+  try {
+    const r = await fetch('/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, name: /iPad/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'iPad' : 'Device' }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Pairing failed');
+    localStorage.setItem('rig-device', j.token);
+    S.err = '';
+  } catch (err) { S.err = err.message; }
+  refresh(true);
+}
+
+// Curve dragging: pointer capture sits on the <svg>, and only its contents are redrawn,
+// so the drag survives each redraw. Polling doesn't re-render while a drag is going on.
+document.addEventListener('pointerdown', (e) => {
+  const c = e.target.closest('circle.pt'); if (!c) return;
+  const svg = c.ownerSVGElement;
+  dragging = { i: +c.dataset.i, svg };
+  svg.setPointerCapture(e.pointerId); e.preventDefault();
+});
+document.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const r = dragging.svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 480, y = (e.clientY - r.top) / r.height * 220;
+  const pts = activeDraft().fans[S.curveFan].curve.points, i = dragging.i;
+  const lo = i > 0 ? pts[i - 1].temp + 1 : 20, hi = i < pts.length - 1 ? pts[i + 1].temp - 1 : 100;
+  pts[i].temp = Math.round(Math.max(lo, Math.min(hi, IX(x))));
+  pts[i].duty = Math.round(Math.max(0, Math.min(100, IY(y))));
+  dragging.svg.innerHTML = curveInner(activeDraft().fans[S.curveFan].curve, lastNow);
+});
+document.addEventListener('pointerup', () => { if (dragging) { dragging = null; render(); } });
+async function loadRemote() { try { S.remote = await api('GET', '/api/remote'); } catch (e) { S.remote = null; } render(); }
+
+document.addEventListener('keydown', (e) => { if (IS_TRAY && e.key === 'Escape') host('close'); });
+
+// Poll only while the window is visible: a hidden window costs nothing.
+let timer = null;
+function startPolling() { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) refresh(); }, 2000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+(async () => {
+  if (!IS_PC && pairFromUrl && !localStorage.getItem('rig-device')) await pairWith(pairFromUrl);
+  else await refresh(true);
+  startPolling();
+})();
+</script>
+</body>
+</html>
